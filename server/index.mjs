@@ -156,6 +156,12 @@ const server = createServer(async (req, res) => {
   }
 });
 
+server.on('error', err => {
+  if (err.code !== 'EADDRINUSE') throw err;
+  console.error(`\n  GenMotion can't start: port ${PORT} is already in use. Stop the other copy, or pick another port with PORT=<number>.\n`);
+  process.exit(1);
+});
+
 server.listen(PORT, HOST, () => {
   const url = `http://${HOST === '0.0.0.0' ? '127.0.0.1' : HOST}:${PORT}/`;
   const imgs = IMAGE_PROVIDERS.filter(ready).map(p => p.name);
@@ -165,6 +171,8 @@ server.listen(PORT, HOST, () => {
   console.log(`  director      ${dirs.length ? dirs.join(', ') : 'offline planner — add any text-model key for a real director'}\n`);
   if (process.argv.includes('--open')) {
     const cmd = process.platform === 'win32' ? ['cmd', ['/c', 'start', '', url]] : process.platform === 'darwin' ? ['open', [url]] : ['xdg-open', [url]];
-    spawn(cmd[0], cmd[1], { stdio: 'ignore', detached: true }).unref();
+    const opener = spawn(cmd[0], cmd[1], { stdio: 'ignore', detached: true });
+    opener.on('error', () => console.log(`  open ${url} in your browser (no opener found for --open)\n`));
+    opener.unref();
   }
 });
