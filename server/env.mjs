@@ -16,7 +16,9 @@ export function parseEnv(text) {
     const m = raw.match(LINE);
     if (!m) continue;
     let value = (m[2] || '').trim();
-    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) value = value.slice(1, -1);
+    const quote = value[0];
+    const close = quote === '"' || quote === "'" ? value.indexOf(quote, 1) : -1;
+    if (close > 0) value = value.slice(1, close);
     else value = value.startsWith('#') ? '' : value.replace(/\s+#.*$/, '');
     out[m[1]] = value;
   }
