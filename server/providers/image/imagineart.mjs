@@ -7,6 +7,8 @@ export default {
   models: ['imagineart-2.0', 'imagineart-1.5-pro', 'z-image-turbo'], defaultModel: 'imagineart-2.0',
   strengths: 'One key for ImagineArt image models, handy for scene stills.',
   async generate({ prompt, aspect, model }, { key, signal, fetch }) {
+    // The caller slices prompts at 4000 chars; ImagineArt caps them at 2000.
+    if (prompt.length > 2000) throw new ProviderError(this.name, `prompt is ${prompt.length} chars, ImagineArt accepts at most 2000`);
     const headers = { authorization: `Bearer ${key('IMAGINE_API_KEY')}` };
     const submitted = await request(this.name, 'https://api.imagine.art/v1/image/generate', {
       method: 'POST', signal, fetch, headers,

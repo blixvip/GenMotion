@@ -193,6 +193,10 @@ test('imagineart submits then polls until completed', async () => {
   assert.equal(r.url, 'https://cdn/ia.png');
 });
 
+test('imagineart rejects an over-long prompt before submitting', async () => {
+  await assert.rejects(run('imagineart', [], { prompt: 'x'.repeat(2001) }), /at most 2000/);
+});
+
 test('imagineart surfaces a failed generation', async () => {
   await assert.rejects(run('imagineart', [
     () => json({ data: { id: 'gen-2' } }),
