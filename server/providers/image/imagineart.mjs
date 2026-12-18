@@ -17,7 +17,15 @@ export default {
     const id = submitted.data?.id;
     if (!id) throw new ProviderError(this.name, 'no generation id in response');
     const done = await poll(this.name, async () => {
-      const r = await request(this.name, `https://api.imagine.art/v1/generations/${encodeURIComponent(id)}/status`, { signal, fetch, headers });
+      let r;
+      try {
+        r = await request(this.name, `https://api.imagine.art/v1/generations/${encodeURIComponent(id)}/status`, { signal, fetch, headers });
+      } catch (err) {
+        // Polls count toward the rate limit; a 429 here means wait for the
+        // next poll, not abandon a generation that is already submitted.
+        if (err.status === 429) return undefined;
+        throw err;
+      }
       const status = r.data?.status?.toLowerCase();
       if (status === 'completed') return r;
       if (status === 'failed') throw new ProviderError(this.name, errorText(r.data?.error ?? r.data?.message ?? r.message) || 'generation failed');
