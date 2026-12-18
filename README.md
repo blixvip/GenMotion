@@ -83,6 +83,7 @@ Open **http://127.0.0.1:4520**, click **API keys**, and paste a key for at least
 | **Grok Imagine** | xAI | 🌍 | `XAI_API_KEY` | Punchy, few refusals |
 | **fal.ai** (any model id) | fal | 🌍 | `FAL_KEY` | One key for hundreds of models, incl. Hunyuan, Qwen, Seedream |
 | **Replicate** (any model) | Replicate | 🌍 | `REPLICATE_API_TOKEN` | One key for thousands of community models |
+| **ImagineArt 2.0** | ImagineArt | 🌍 | `IMAGINE_API_KEY` | One key for ImagineArt image models, handy for scene stills |
 
 Chinese providers default to their **international** endpoints (BytePlus, Alibaba Cloud International, Kling Singapore, minimax.io). Mainland accounts flip one variable each; see `.env.example`.
 
