@@ -130,4 +130,5 @@ test('.env.example parses to all-empty keys', async () => {
 
 test('.env parsing', () => {
   assert.deepEqual(parseEnv('A=1\n# c\nexport B="two words"\nC=x # note\nD=\'q#\'\n bad line'), { A: '1', B: 'two words', C: 'x', D: 'q#' });
+  assert.deepEqual(parseEnv('A="abc" # note\nB=\'x y\'  # c'), { A: 'abc', B: 'x y' });
 });
