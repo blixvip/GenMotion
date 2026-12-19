@@ -182,6 +182,38 @@ test('replicate waits then polls', async () => {
   assert.equal(r.url, 'https://rep/1.png');
 });
 
+test('imagineart submits then polls until completed', async () => {
+  const { r, calls } = await run('imagineart', [
+    c => { assert.equal(c.headers.authorization, 'Bearer test-IMAGINE_API_KEY'); assert.deepEqual(body(c), { model: 'imagineart-2.0', input: { prompt: 'a lighthouse at dawn', aspect_ratio: '16:9' } }); return json({ data: { id: 'gen-1', status: 'pending' } }); },
+    () => json({ data: { status: 'processing' } }),
+    () => json({ data: { status: 'completed', images: [{ url: 'https://cdn/ia.png' }] } })
+  ]);
+  assert.equal(calls[0].url, 'https://api.imagine.art/v1/image/generate');
+  assert.equal(calls[1].url, 'https://api.imagine.art/v1/generations/gen-1/status');
+  assert.equal(r.url, 'https://cdn/ia.png');
+});
+
+test('imagineart rejects an over-long prompt before submitting', async () => {
+  await assert.rejects(run('imagineart', [], { prompt: 'x'.repeat(2001) }), /at most 2000/);
+});
+
+test('imagineart waits through a rate-limited poll', async () => {
+  const { r, calls } = await run('imagineart', [
+    () => json({ data: { id: 'gen-3' } }),
+    () => json({ message: 'slow down' }, 429),
+    () => json({ data: { status: 'completed', images: [{ url: 'https://cdn/ia3.png' }] } })
+  ]);
+  assert.equal(r.url, 'https://cdn/ia3.png');
+  assert.equal(calls.length, 3);
+});
+
+test('imagineart surfaces a failed generation', async () => {
+  await assert.rejects(run('imagineart', [
+    () => json({ data: { id: 'gen-2' } }),
+    () => json({ data: { status: 'failed', message: 'prompt refused' } })
+  ]), /prompt refused/);
+});
+
 test('HTTP errors become readable messages', async () => {
   await assert.rejects(run('openai', [() => json({ error: { message: 'Incorrect API key provided' } }, 401)]), /HTTP 401 Incorrect API key provided — check the API key/);
   await assert.rejects(run('seedream', [() => json({ error: { code: 'RateLimit', message: 'slow down' } }, 429)]), /rate limited/);

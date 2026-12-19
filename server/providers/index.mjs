@@ -17,10 +17,11 @@ import minimax from './image/minimax.mjs';
 import hunyuan from './image/hunyuan.mjs';
 import fal from './image/fal.mjs';
 import replicate from './image/replicate.mjs';
+import imagineart from './image/imagineart.mjs';
 import { LLMS } from './llm/index.mjs';
 
 export const IMAGE_PROVIDERS = [
-  seedream, openai, gemini, imagen, flux, qwen, kling, ideogram, recraft, wan, hunyuan, cogview, minimax, stability, xai, fal, replicate
+  seedream, openai, gemini, imagen, flux, qwen, kling, ideogram, recraft, wan, hunyuan, cogview, minimax, stability, xai, fal, replicate, imagineart
 ];
 
 export const imageProvider = id => IMAGE_PROVIDERS.find(p => p.id === id);
