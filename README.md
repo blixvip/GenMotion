@@ -29,7 +29,7 @@
 
 <p align="center"><sub>The film above was made in GenMotion. Its storyboard is <a href="web/demo.genmotion.json"><code>web/demo.genmotion.json</code></a> and opens as the starter project. <a href="docs/demo.mp4">Watch the MP4</a>.</sub></p>
 
-<p align="center">🛠 <b>Built in the open</b> · 7 contributors · 10 good first issues · we review PRs within 24h → <a href="https://github.com/blixvip/GenMotion/issues/15"><b>start here</b></a></p>
+<p align="center">🛠 <b>Built in the open</b> · 8 contributors · 8 good first issues · we review PRs within 24h → <a href="https://github.com/blixvip/GenMotion/issues/15"><b>start here</b></a></p>
 
 ---
 
@@ -246,7 +246,20 @@ npm run dev      # restart on change
 
 Thank you to everyone who has contributed to GenMotion! New here? Read [CONTRIBUTING.md](CONTRIBUTING.md) and pick a [good first issue](https://github.com/blixvip/GenMotion/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22).
 
+<!-- contributors:start -->
+Everyone outside the core team who has had a pull request merged, most merged PRs first. Thank you all. 🙏
+
+| | Contributor | PRs | What they shipped |
+| --- | --- | ---: | --- |
+| <img src="https://github.com/jay23606.png?size=64" width="32" height="32" alt=""> | [@jay23606](https://github.com/jay23606) | 4 | [#20](https://github.com/blixvip/GenMotion/pull/20) Return 400/404 instead of 500 for bad requests to the local API<br>[#25](https://github.com/blixvip/GenMotion/pull/25) Fix timecode readout showing 0:60.0 instead of 1:00.0<br>[#26](https://github.com/blixvip/GenMotion/pull/26) Reuse a scratch canvas for the glass layer snapshot<br>…and [1 more](https://github.com/blixvip/GenMotion/pulls?q=is%3Apr+is%3Amerged+author%3Ajay23606) |
+| <img src="https://github.com/agenticsymphony-tech.png?size=64" width="32" height="32" alt=""> | [@agenticsymphony-tech](https://github.com/agenticsymphony-tech) | 2 | [#17](https://github.com/blixvip/GenMotion/pull/17) Part of #11: add a visible focus style for scene cards<br>[#32](https://github.com/blixvip/GenMotion/pull/32) Fix #31: Clamp arrow-key frame stepping to the end of the film |
+| <img src="https://github.com/Aaqibhafeezkhan.png?size=64" width="32" height="32" alt=""> | [@Aaqibhafeezkhan](https://github.com/Aaqibhafeezkhan) | 1 | [#18](https://github.com/blixvip/GenMotion/pull/18) Make npm test work on Node 20 |
+| <img src="https://github.com/Shourav52.png?size=64" width="32" height="32" alt=""> | [@Shourav52](https://github.com/Shourav52) | 1 | [#33](https://github.com/blixvip/GenMotion/pull/33) Close accent runs before trailing punctuation |
+| <img src="https://github.com/baoxiaohanly-cmd.png?size=64" width="32" height="32" alt=""> | [@baoxiaohanly-cmd](https://github.com/baoxiaohanly-cmd) | 1 | [#37](https://github.com/blixvip/GenMotion/pull/37) Strip quotes from values with trailing comments |
+| <img src="https://github.com/sx4im.png?size=64" width="32" height="32" alt=""> | [@sx4im](https://github.com/sx4im) | 1 | [#38](https://github.com/blixvip/GenMotion/pull/38) Add ImagineArt as an image provider |
+
 <a href="https://github.com/blixvip/GenMotion/graphs/contributors"><img src="https://contrib.rocks/image?repo=blixvip/GenMotion" alt="Contributors" /></a>
+<!-- contributors:end -->
 
 ## License
 
