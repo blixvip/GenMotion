@@ -160,10 +160,12 @@ label.mini select { min-width: 72px; }
 .layer-list { display: grid; gap: 8px; }
 .layer { border: 1px solid var(--line); border-radius: 10px; background: var(--raised); }
 .layer.sel { border-color: var(--line-strong); }
-.layer > header { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; cursor: pointer; }
+.layer > header { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 12px; }
+.layer > header .row-toggle { flex: 1; min-width: 0; height: auto; padding: 4px 0; gap: 8px; justify-content: flex-start; border: 0; background: transparent; color: inherit; cursor: pointer; text-align: left; overflow: hidden; }
+.layer > header .row-toggle:hover { background: transparent; }
 .layer > header b { font-size: 12.5px; }
-.layer > header small { color: var(--muted); flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.layer > header button { height: 26px; width: 26px; padding: 0; font-size: 13px; }
+.layer > header small { color: var(--muted); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.layer > header button.icon { height: 26px; width: 26px; padding: 0; font-size: 13px; }
 .layer .body { padding: 0 12px 12px; display: grid; gap: 10px; }
 .add-layer { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
 .add-layer button { height: 30px; font-size: 12px; padding: 0 6px; }
