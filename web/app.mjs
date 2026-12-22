@@ -355,10 +355,11 @@ function renderLayersPane() {
     const open = l.id === selLayer;
     const summary = l.text || l.title || (l.items && l.items.map(i => i.label || i).join(', ')) || (l.type === 'counter' ? `${l.prefix}${l.to}${l.suffix}` : '');
     return h('div', { class: `layer ${open ? 'sel' : ''}` },
-      h('header', { onclick: () => { selLayer = open ? null : l.id; t = sceneStart(sel) + l.start + Math.min(1.2, l.duration * 0.6); renderLayersPane(); renderTimeline(); draw(); } },
-        h('b', {}, LABELS[l.type]), h('small', {}, String(summary).replace(/\*/g, '')),
-        h('button', { class: 'icon', title: 'Move up', 'aria-label': 'Move up', disabled: k === 0, onclick: e => { e.stopPropagation(); commit(() => { s.layers.splice(k - 1, 0, s.layers.splice(k, 1)[0]); }); } }, '↑'),
-        h('button', { class: 'icon danger', title: 'Remove', 'aria-label': 'Remove layer', onclick: e => { e.stopPropagation(); commit(() => { s.layers.splice(k, 1); }); } }, '✕')),
+      h('header', {},
+        h('button', { type: 'button', class: 'row-toggle', 'aria-expanded': String(open), onclick: () => { selLayer = open ? null : l.id; t = sceneStart(sel) + l.start + Math.min(1.2, l.duration * 0.6); renderLayersPane(); renderTimeline(); draw(); } },
+          h('b', {}, LABELS[l.type]), h('small', {}, String(summary).replace(/\*/g, ''))),
+        h('button', { class: 'icon', title: 'Move up', 'aria-label': 'Move up', disabled: k === 0, onclick: () => { commit(() => { s.layers.splice(k - 1, 0, s.layers.splice(k, 1)[0]); }); } }, '↑'),
+        h('button', { class: 'icon danger', title: 'Remove', 'aria-label': 'Remove layer', onclick: () => { commit(() => { s.layers.splice(k, 1); }); } }, '✕')),
       open && h('div', { class: 'body' }, ...layerFields(s, l)));
   });
   pane.replaceChildren(
@@ -421,7 +422,7 @@ function renderStylePane() {
   const color = k => h('label', {}, k, h('input', { type: 'color', value: st.palette[k], oninput: e => live(v => { st.palette[k] = v; })(e.target.value, false), onchange: e => live(v => { st.palette[k] = v; })(e.target.value, true) }));
   $('pane-style').replaceChildren(
     h('div', { class: 'group' }, h('h3', {}, 'Palette'),
-      h('div', { class: 'presets' }, ...PALETTES.map(p => h('button', { title: 'Use palette', 'aria-label': 'Use palette', onclick: () => commit(() => { st.palette = { ...p }; }) },
+      h('div', { class: 'presets' }, ...PALETTES.map((p, i) => h('button', { title: 'Use palette', 'aria-label': `Palette ${i + 1}: background ${p.bg}, accent ${p.accent}`, onclick: () => commit(() => { st.palette = { ...p }; }) },
         h('span', { style: { background: p.bg } }), h('span', { style: { background: p.ink } }), h('span', { style: { background: p.accent } })))),
       h('div', { class: 'colors' }, color('bg'), color('ink'), color('accent'), color('muted'))),
     h('div', { class: 'group' }, h('h3', {}, 'Type'),
