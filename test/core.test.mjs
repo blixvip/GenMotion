@@ -24,6 +24,20 @@ test('normalize rejects image sources from outside the library', () => {
   assert.deepEqual(sb.scenes[0].image.history, ['/library/images/a.png']);
 });
 
+test('normalize clamps per-type layer numbers and restricts music.src', () => {
+  const sb = normalize({
+    music: { src: 'https://example.com/a.mp3' },
+    scenes: [{ duration: 5, layers: [{ type: 'glass', size: -2, zoom: 0 }, { type: 'lens', size: -1 }, { type: 'flash', strength: 50 }] }]
+  });
+  const [glass, lens, flash] = sb.scenes[0].layers;
+  assert.ok(glass.size >= 0.05 && glass.size <= 1, `glass size out of range: ${glass.size}`);
+  assert.ok(glass.zoom >= 1 && glass.zoom <= 3, `glass zoom out of range: ${glass.zoom}`);
+  assert.ok(lens.size >= 0.05 && lens.size <= 1, `lens size out of range: ${lens.size}`);
+  assert.ok(flash.strength >= 0 && flash.strength <= 1, `flash strength out of range: ${flash.strength}`);
+  assert.equal(sb.music, null, `music src outside /library/audio/ was kept: ${sb.music?.src}`);
+  assert.equal(normalize({ music: { src: '/library/audio/a.mp3' } }).music.src, '/library/audio/a.mp3');
+});
+
 test('normalize is idempotent', () => {
   const once = normalize(offlinePlan({ prompt: 'A coffee brand. Morning ritual. Then the logo.' }));
   assert.deepEqual(normalize(JSON.parse(JSON.stringify(once))), once);

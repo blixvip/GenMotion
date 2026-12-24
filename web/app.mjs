@@ -1,5 +1,5 @@
 // GenMotion studio: idea → storyboard → images → motion → MP4.
-import { normalize, normalizeScene, normalizeLayer, timeline, size, imagePrompt, LAYERS, CAMERA_MOVES, TRANSITIONS, BACKGROUNDS, FONTS, POSITIONS, uid } from './engine/storyboard.mjs';
+import { normalize, normalizeScene, normalizeLayer, timeline, size, imagePrompt, LAYERS, CAMERA_MOVES, TRANSITIONS, BACKGROUNDS, FONTS, POSITIONS, RANGES, uid } from './engine/storyboard.mjs';
 import { createRenderer } from './engine/render.mjs';
 import { exportMp4, canExport } from './engine/export.mjs';
 import { clock } from './engine/layers.mjs';
@@ -388,7 +388,8 @@ function layerFields(s, l) {
     } else if (Array.isArray(d)) {
       out.push(field('Items (one per line)', text(l[k].join('\n'), live(v => { l[k] = v.split('\n').map(r => r.trim()).filter(Boolean).slice(0, 6); }), { area: true, rows: 4 })));
     } else if (typeof d === 'number') {
-      out.push(field(k[0].toUpperCase() + k.slice(1), number(l[k], v => commit(() => { l[k] = v; }), { step: k === 'size' || k === 'strength' ? 0.05 : 1 })));
+      const [min, max] = RANGES[l.type]?.[k] || [];
+      out.push(field(k[0].toUpperCase() + k.slice(1), number(l[k], v => commit(() => { l[k] = v; }), { min, max, step: k === 'size' || k === 'strength' ? 0.05 : 1 })));
     } else {
       const long = k === 'text' && l.type !== 'logo' && l.type !== 'kicker' && l.type !== 'cta';
       out.push(field(k[0].toUpperCase() + k.slice(1), text(l[k], live(v => { l[k] = v; }), { area: long, rows: 2 })));
