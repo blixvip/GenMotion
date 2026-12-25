@@ -46,9 +46,9 @@ try {
     assert.notEqual((await call('/..%2fpackage.json')).status, 200);
     assert.notEqual((await call('/library/..%2f..%2fpackage.json')).status, 200);
   });
-  await step('provider catalog lists 18 image models, nothing ready without keys', async () => {
+  await step('provider catalog lists 19 image models, nothing ready without keys', async () => {
     const { body } = await call('/api/providers');
-    assert.equal(body.image.length, 18);
+    assert.equal(body.image.length, 19);
     assert.ok(body.image.every(p => !p.ready));
     assert.ok(body.keys.every(k => !k.set && !('value' in k)));
   });
