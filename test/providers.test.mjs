@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { IMAGE_PROVIDERS, imageProvider } from '../server/providers/index.mjs';
+import { SIZES } from '../server/providers/util.mjs';
 import { klingToken } from '../server/providers/image/kling.mjs';
 import { tc3Headers } from '../server/providers/image/hunyuan.mjs';
 import { createHmac } from 'node:crypto';
@@ -69,12 +70,19 @@ test('imagen', async () => {
 
 test('flux polls until ready', async () => {
   const { r, calls } = await run('flux', [
-    c => { assert.equal(c.headers['x-key'], 'test-BFL_API_KEY'); assert.equal(body(c).width, 1440); return json({ id: 'job1', polling_url: 'https://api.bfl.ai/v1/get_result?id=job1' }); },
+    c => { assert.equal(c.headers['x-key'], 'test-BFL_API_KEY'); assert.equal(body(c).width, 1536); assert.equal(body(c).height, 864); return json({ id: 'job1', polling_url: 'https://api.bfl.ai/v1/get_result?id=job1' }); },
     () => json({ status: 'Pending' }),
     () => json({ status: 'Ready', result: { sample: 'https://cdn/x.png' } })
   ]);
   assert.equal(r.url, 'https://cdn/x.png');
   assert.equal(calls.length, 3);
+});
+
+test('multiple32 sizes are multiples of 32', () => {
+  for (const [aspect, [w, h]] of Object.entries(SIZES.multiple32)) {
+    assert.equal(w % 32, 0, `${aspect} width ${w}`);
+    assert.equal(h % 32, 0, `${aspect} height ${h}`);
+  }
 });
 
 test('flux surfaces moderation', async () => {
