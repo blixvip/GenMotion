@@ -534,7 +534,13 @@ $('import-json').onclick = () => $('file-json').click();
 $('file-json').onchange = async e => {
   const f = e.target.files[0]; e.target.value = '';
   if (!f) return;
-  try { const raw = JSON.parse(await f.text()); commit(() => { sb = normalize(raw.storyboard || raw); sel = 0; t = 0; }); $('projects').close(); toast('Project opened'); }
+  try {
+    const raw = JSON.parse(await f.text());
+    projectId = uid('p').toLowerCase().replace(/[^a-z0-9]/g, ''); store.set('genmotion:projectId', projectId);
+    commit(() => { sb = normalize(raw.storyboard || raw); sel = 0; t = 0; });
+    undo.length = 0; redo.length = 0;
+    $('projects').close(); toast('Project opened');
+  }
   catch { toast('That file is not a GenMotion project', true); }
 };
 
