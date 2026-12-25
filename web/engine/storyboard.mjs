@@ -42,6 +42,9 @@ const str = (v, d = '', max = 400) => (typeof v === 'string' ? v : v == null ? d
 const oneOf = (v, list, d) => (list.includes(v) ? v : d);
 const color = (v, d) => (typeof v === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v.trim()) ? v.trim() : d);
 const librarySrc = v => (typeof v === 'string' && /^(\/library\/|data:image\/)/.test(v) ? v : '');
+const audioSrc = v => (typeof v === 'string' && /^\/library\/audio\/[^/?#\\]+$/.test(v) ? v : null);
+// Per-type [min, max] for numeric layer fields. Used by normalize() and the Motion-tab inputs.
+export const RANGES = { glass: { size: [0.05, 1], zoom: [1, 3] }, lens: { size: [0.05, 1] }, flash: { strength: [0, 1] } };
 let counter = 0;
 export const uid = p => `${p}${Date.now().toString(36)}${(counter++).toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
@@ -58,7 +61,10 @@ export function normalizeLayer(raw, sceneDuration) {
       layer[k] = typeof d[0] === 'object'
         ? list.map(x => ({ label: str(x?.label, '', 40), value: num(x?.value, -1e9, 1e9, 0) }))
         : list.map(x => str(x, '', 60));
-    } else if (typeof d === 'number') layer[k] = num(v, -1e12, 1e12, d);
+    } else if (typeof d === 'number') {
+      const [lo, hi] = RANGES[raw.type]?.[k] || [-1e12, 1e12];
+      layer[k] = num(v, lo, hi, d);
+    }
     else layer[k] = str(v, d, 240);
   }
   if ('position' in def.defaults) layer.position = oneOf(raw.position, POSITIONS, def.defaults.position);
@@ -110,7 +116,7 @@ export function normalize(raw = {}) {
       vignette: num(style.vignette, 0, 1, DEFAULT_STYLE.vignette),
       imageStyle: str(style.imageStyle, '', 400)
     },
-    music: raw.music && typeof raw.music.src === 'string' ? { src: raw.music.src, name: str(raw.music.name, 'music', 80), volume: num(raw.music.volume, 0, 1, 0.8) } : null,
+    music: raw.music && audioSrc(raw.music.src) ? { src: audioSrc(raw.music.src), name: str(raw.music.name, 'music', 80), volume: num(raw.music.volume, 0, 1, 0.8) } : null,
     scenes: []
   };
   const scenes = Array.isArray(raw.scenes) ? raw.scenes.slice(0, 40) : [];
