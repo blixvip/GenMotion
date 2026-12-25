@@ -222,12 +222,17 @@ const number = (value, onchange, { min, max, step = 0.1 } = {}) => h('input', { 
 const text = (value, onchange, { area = false, rows = 3, placeholder = '' } = {}) => area
   ? h('textarea', { rows, placeholder, oninput: e => onchange(e.target.value, false), onchange: e => onchange(e.target.value, true) }, value)
   : h('input', { type: 'text', value, placeholder, oninput: e => onchange(e.target.value, false), onchange: e => onchange(e.target.value, true) });
+// One live() per slider, so a whole drag shares one undo snapshot.
+const range = (value, mutate, { min, max, step }) => {
+  const edit = live(mutate);
+  return h('input', { type: 'range', min, max, step, value, oninput: e => edit(Number(e.target.value), false), onchange: e => edit(Number(e.target.value), true) });
+};
 
 // Edits while typing update the preview live; the undo snapshot is taken once per field focus.
 function live(mutate) {
   let snap = false;
   return (v, done) => {
-    if (!snap) { undo.push(JSON.stringify(sb)); redo.length = 0; snap = true; }
+    if (!snap) { undo.push(JSON.stringify(sb)); if (undo.length > 80) undo.shift(); redo.length = 0; snap = true; }
     mutate(v);
     if (done) { snap = false; sb = normalize(sb); changed(false); } else { store.set('genmotion:project', sb); draw(); renderTimeline(); }
   };
@@ -297,8 +302,8 @@ function renderScenePane() {
       h('h3', {}, 'Camera'),
       h('div', { class: 'field-row' },
         field('Move', select(s.camera.move, CAMERA_MOVES, v => commit(() => { s.camera.move = v; }))),
-        field('Amount', h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: s.camera.amount, oninput: e => live(v => { s.camera.amount = v; })(Number(e.target.value), false), onchange: e => live(v => { s.camera.amount = v; })(Number(e.target.value), true) }))),
-      field('Darken image', h('input', { type: 'range', min: 0, max: 0.9, step: 0.05, value: s.dim, oninput: e => live(v => { s.dim = v; })(Number(e.target.value), false), onchange: e => live(v => { s.dim = v; })(Number(e.target.value), true) }))),
+        field('Amount', range(s.camera.amount, v => { s.camera.amount = v; }, { min: 0, max: 1, step: 0.05 }))),
+      field('Darken image', range(s.dim, v => { s.dim = v; }, { min: 0, max: 0.9, step: 0.05 }))),
     h('div', { class: 'group' },
       h('h3', {}, 'Transition in'),
       h('div', { class: 'field-row' },
@@ -420,7 +425,10 @@ const PALETTES = [
 ];
 function renderStylePane() {
   const st = sb.style;
-  const color = k => h('label', {}, k, h('input', { type: 'color', value: st.palette[k], oninput: e => live(v => { st.palette[k] = v; })(e.target.value, false), onchange: e => live(v => { st.palette[k] = v; })(e.target.value, true) }));
+  const color = k => {
+    const edit = live(v => { st.palette[k] = v; });
+    return h('label', {}, k, h('input', { type: 'color', value: st.palette[k], oninput: e => edit(e.target.value, false), onchange: e => edit(e.target.value, true) }));
+  };
   $('pane-style').replaceChildren(
     h('div', { class: 'group' }, h('h3', {}, 'Palette'),
       h('div', { class: 'presets' }, ...PALETTES.map((p, i) => h('button', { title: 'Use palette', 'aria-label': `Palette ${i + 1}: background ${p.bg}, accent ${p.accent}`, onclick: () => commit(() => { st.palette = { ...p }; }) },
@@ -431,8 +439,8 @@ function renderStylePane() {
         field('Main font', select(st.font, FONTS, v => commit(() => { st.font = v; }))),
         field('Accent font', select(st.accentFont, FONTS, v => commit(() => { st.accentFont = v; }))))),
     h('div', { class: 'group' }, h('h3', {}, 'Finish'),
-      field('Film grain', h('input', { type: 'range', min: 0, max: 0.3, step: 0.01, value: st.grain, oninput: e => live(v => { st.grain = v; })(Number(e.target.value), false), onchange: e => live(v => { st.grain = v; })(Number(e.target.value), true) })),
-      field('Vignette', h('input', { type: 'range', min: 0, max: 1, step: 0.05, value: st.vignette, oninput: e => live(v => { st.vignette = v; })(Number(e.target.value), false), onchange: e => live(v => { st.vignette = v; })(Number(e.target.value), true) })),
+      field('Film grain', range(st.grain, v => { st.grain = v; }, { min: 0, max: 0.3, step: 0.01 })),
+      field('Vignette', range(st.vignette, v => { st.vignette = v; }, { min: 0, max: 1, step: 0.05 })),
       field('Frame rate', select(String(sb.fps), ['24', '25', '30', '60'], v => commit(() => { sb.fps = Number(v); })))),
     h('div', { class: 'group' }, h('h3', {}, 'Image look'),
       field('Added to every image prompt', text(st.imageStyle, live(v => { st.imageStyle = v; }), { area: true, rows: 3, placeholder: 'e.g. shot on 35mm, dawn light, teal and amber grade' }))),
