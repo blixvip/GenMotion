@@ -222,6 +222,27 @@ test('imagineart surfaces a failed generation', async () => {
   ]), /prompt refused/);
 });
 
+test('martllm asks for base64 at the scene aspect', async () => {
+  const { r, calls } = await run('martllm', [c => {
+    assert.equal(c.headers.authorization, 'Bearer test-MARTLLM_API_KEY');
+    assert.deepEqual(body(c), { model: 'google/nano-banana-2', prompt: 'a lighthouse at dawn', aspect_ratio: '16:9', n: 1, response_format: 'b64_json' });
+    return json({ created: 1, data: [{ b64_json: B64 }] });
+  }]);
+  assert.equal(calls[0].url, 'https://api.martllm.com/v1/images/generations');
+  assert.deepEqual(r.buffer, PNG);
+});
+
+test('martllm passes a typed model id through', async () => {
+  const { calls } = await run('martllm', [c => json({ data: [{ b64_json: B64 }] })], { model: 'bytedance/seedream-v5-5', aspect: '9:16' });
+  assert.equal(body(calls[0]).model, 'bytedance/seedream-v5-5');
+  assert.equal(body(calls[0]).aspect_ratio, '9:16');
+});
+
+test('martllm surfaces a refused request and an empty reply', async () => {
+  await assert.rejects(run('martllm', [() => json({ error: { code: 'bad_request', message: 'prompt is too long for this model' } }, 400)]), /HTTP 400 prompt is too long for this model/);
+  await assert.rejects(run('martllm', [() => json({ data: [] })]), /no image in response/);
+});
+
 test('HTTP errors become readable messages', async () => {
   await assert.rejects(run('openai', [() => json({ error: { message: 'Incorrect API key provided' } }, 401)]), /HTTP 401 Incorrect API key provided — check the API key/);
   await assert.rejects(run('seedream', [() => json({ error: { code: 'RateLimit', message: 'slow down' } }, 429)]), /rate limited/);

@@ -14,7 +14,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-black" alt="MIT"></a>
   <img src="https://img.shields.io/badge/node-20%2B-black" alt="Node 20+">
   <img src="https://img.shields.io/badge/dependencies-0-black" alt="Zero dependencies">
-  <img src="https://img.shields.io/badge/image%20models-17-black" alt="17 image models">
+  <img src="https://img.shields.io/badge/image%20models-19-black" alt="19 image models">
   <a href="https://discord.gg/grokbot"><img src="https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white" alt="Discord"></a>
 </p>
 
@@ -84,6 +84,7 @@ Open **http://127.0.0.1:4520**, click **API keys**, and paste a key for at least
 | **fal.ai** (any model id) | fal | 🌍 | `FAL_KEY` | One key for hundreds of models, incl. Hunyuan, Qwen, Seedream |
 | **Replicate** (any model) | Replicate | 🌍 | `REPLICATE_API_TOKEN` | One key for thousands of community models |
 | **ImagineArt 2.0** | ImagineArt | 🌍 | `IMAGINE_API_KEY` | One key for ImagineArt image models, handy for scene stills |
+| **MartLLM** (any model id) | MartLLM | 🌍 | `MARTLLM_API_KEY` | One key for many image models, incl. Nano Banana 2, FLUX 3.1, Seedream 5.5 |
 
 Chinese providers default to their **international** endpoints (BytePlus, Alibaba Cloud International, Kling Singapore, minimax.io). Mainland accounts flip one variable each; see `.env.example`.
 
