@@ -60,6 +60,7 @@ Open **http://127.0.0.1:4520**, click **API keys**, and paste a key for at least
 
 - Keys are saved to `.env` in the project folder (you can also copy `.env.example` to `.env` and fill it in by hand).
 - Keys stay on your computer. The browser only ever sees "saved ••••1234".
+- The server binds to `127.0.0.1` by default. Setting `GENMOTION_HOST` to anything else exposes it to your network with no authentication, so anyone on that network can call the API and generate on your keys.
 - With no keys at all you can still use the full editor, upload your own images and export. An offline planner writes the storyboard.
 
 ## Image models
